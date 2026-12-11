@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape Room · El Mercado Cerrado</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Mono:wght@500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1913;--p:#16251c;--p2:#1e3226;--am:#e9a23b;--cr:#f3ead8;--mu:#93a698;--ok:#7bd4a0;--er:#e8694a;--ln:rgba(233,162,59,.3)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% -10%,#26442f,transparent 50%),var(--bg);color:var(--cr);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+main{max-width:980px;margin:auto;padding:0 18px 70px}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0}
+.shutter{height:110px;overflow:hidden;background:repeating-linear-gradient(180deg,#2b3d31 0 12px,#1a2a21 12px 14px);border-bottom:4px solid var(--am);transition:height 1s;margin:0 -18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05}h1 em{color:var(--am);font-style:normal}
+.lead{color:var(--mu);max-width:62ch}
+.hud{display:flex;gap:18px;align-items:center;font-family:'DM Mono',monospace}
+#w{display:flex;gap:6px}#w b{width:34px;height:42px;display:grid;place-items:center;border:1.5px solid var(--ln);border-radius:8px;color:var(--mu)}
+#w b.on{color:var(--am);border-color:var(--am);background:rgba(233,162,59,.12)}
+#g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.c{text-align:left;background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:14px;padding:18px;color:var(--cr);cursor:pointer;font:inherit;transition:.2s}
+.c:hover{transform:translateY(-3px);border-color:var(--am)}.c.ok{border-color:var(--ok)}
+.c small,dialog small{font-family:'DM Mono',monospace;color:var(--am);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.c h3{margin:6px 0 4px;font-size:19px}.c p{margin:0;color:var(--mu);font-size:14px}
+.c.ok::after{content:"✓ resuelto";color:var(--ok);font:12px 'DM Mono',monospace}
+button{font:inherit}
+.b{background:var(--am);color:#1b1305;border:0;border-radius:9px;padding:10px 18px;font-weight:600;cursor:pointer}
+.b.g{background:none;color:var(--am);border:1px solid var(--ln)}
+dialog{width:min(720px,94vw);background:var(--p);color:var(--cr);border:1px solid var(--am);border-radius:16px;padding:26px;max-height:92vh}
+dialog::backdrop{background:rgba(3,8,5,.8)}
+.x{float:right;background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer}
+.q{color:var(--mu)}
+.it{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin:8px 0}
+.it.ok{border-color:var(--ok)}.it>span{flex:1;min-width:210px;font-size:14.5px}
+.it>div{display:flex;gap:6px;flex-wrap:wrap}
+.o{background:none;border:1px solid var(--ln);color:var(--cr);border-radius:7px;padding:6px 10px;font-size:12.5px;cursor:pointer}
+.o:hover:not(:disabled){border-color:var(--am)}.o.g{border-color:var(--ok);color:var(--ok)}.o.bad{border-color:var(--er);color:var(--er);opacity:.6}.o:disabled{cursor:default;opacity:.45}
+.line{min-height:48px;border:1px dashed var(--ln);border-radius:10px;padding:8px;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+.line span{background:rgba(233,162,59,.14);border:1px solid var(--am);border-radius:8px;padding:6px 10px;font-size:13px}
+.f{margin-top:12px;padding:12px;border-radius:10px;display:none;font-size:14.5px}
+.f.ok{display:block;background:rgba(123,212,160,.1);border:1px solid var(--ok)}.f.er{display:block;background:rgba(232,105,74,.1);border:1px solid var(--er)}
+.hn{color:var(--am);font-size:14px}
+#go,#vic{display:none;margin-top:26px;padding:22px;border:1px solid var(--am);border-radius:14px;background:var(--p)}
+#wd{padding:10px 12px;border-radius:9px;border:1px solid var(--ln);background:var(--bg);color:var(--cr);font:500 16px 'DM Mono',monospace;text-transform:uppercase;margin-right:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--ln);padding:6px;text-align:left;vertical-align:top}
+.sh{animation:s .3s}@keyframes s{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+</style></head><body>
+<div class="shutter" id="sh"></div>
+<main>
+<div class="bar"><div><h1>El Mercado <em>cerrado</em></h1></div>
+<div class="hud"><div id="w"></div><div>★ <span id="pt">0</span></div></div></div>
+<p class="lead">Son las 23:10 en el Mercado de Abasto de Rafaela y la persiana automática quedó trabada. Cada puesto guarda una letra de la palabra clave que la levanta. Resolvé los 7 puestos (en el orden que quieras) usando lo que estudiaste sobre <b>mercado, sus elementos y características, y las estructuras de mercado</b>.</p>
+<div id="g"></div>
+<div id="go"><h3>Palabra clave</h3><p class="q">Ordená las 7 letras según el número de puesto y escribí la palabra que describe el tema de esta unidad.</p>
+<input id="wd" maxlength="12" aria-label="Palabra clave"><button class="b" onclick="fin()">Levantar la persiana</button><p id="fe" class="hn"></p></div>
+<div id="vic"></div>
+<p style="margin-top:30px"><button class="b g" onclick="D.showModal()">Ficha docente · competencias</button></p>
+</main>
+<dialog id="m"></dialog>
+<dialog id="D"><button class="x" onclick="D.close()">✕</button><h2>Ficha docente</h2>
+<p class="q">Competencia general: analiza el funcionamiento de un mercado y clasifica su estructura a partir de sus elementos y características, fundamentando con criterios económicos.</p>
+<table><tr><th>Puesto</th><th>Capacidad</th><th>Nivel</th></tr>
+<tr><td>1 Mercado</td><td>Reconoce y discrimina enunciados sobre el concepto</td><td>Comprender</td></tr>
+<tr><td>2 Elementos</td><td>Relaciona cada elemento con su función</td><td>Comprender</td></tr>
+<tr><td>3 Barreras</td><td>Clasifica barreras en situaciones concretas</td><td>Aplicar</td></tr>
+<tr><td>4 Comp. perfecta</td><td>Identifica sus características</td><td>Analizar</td></tr>
+<tr><td>5 Estructuras</td><td>Diagnostica la estructura a partir de pistas</td><td>Analizar</td></tr>
+<tr><td>6 Oligopolio</td><td>Distingue sus modalidades y el comportamiento estratégico</td><td>Analizar</td></tr>
+<tr><td>7 Espectro</td><td>Ordena estructuras según poder de mercado</td><td>Evaluar</td></tr></table>
+<p class="q">Evidencia: puntaje por puesto (errores y pista), explicación de cierre en cada puesto y resolución final.</p></dialog>
+<script>
+const W="MERCADO",S={d:[],p:[],e:[],h:[]},M=document.getElementById("m"),D=document.getElementById("D"),$=s=>document.querySelector(s);
+const TF=["Verdadero","Falso"],SN=["Sí","No"];
+const R=[
+{u:"Puesto 1",t:"¿Qué es un mercado?",s:"Verdadero o falso",q:"Marcá cada afirmación como verdadera o falsa.",cats:TF,it:[["Un mercado puede ser un lugar físico o virtual.","Verdadero"],["Es el conjunto de compradores y vendedores que, con sus interacciones reales o potenciales, determinan el precio.","Verdadero"],["Solo existe mercado cuando hay un lugar físico.","Falso"],["El precio siempre lo fija el Estado.","Falso"],["El precio actúa como señal para los agentes económicos.","Verdadero"]],h:"El mercado es físico o virtual; el precio surge de la interacción entre oferta y demanda.",ex:"El mercado es el conjunto de compradores y vendedores que determinan el precio; puede ser físico o virtual."},
+{u:"Puesto 2",t:"Elementos del mercado",s:"Relacioná elemento y función",q:"¿A qué elemento corresponde cada descripción?",cats:["Bien o servicio","Demandantes","Oferentes","Precio"],it:[["Alimentos o ropa (tangible); transporte o educación (intangible).","Bien o servicio"],["Su conducta depende de necesidades, preferencias, ingresos y expectativas.","Demandantes"],["Deciden qué, cómo y cuánto ofrecer según costos, tecnología y expectativa de ganancia.","Oferentes"],["Valor monetario que surge de la interacción entre oferta y demanda.","Precio"]],h:"Son cuatro: bien o servicio, demandantes, oferentes y precio.",ex:"Los cuatro elementos: bien o servicio (objeto de intercambio), demandantes, oferentes y precio."},
+{u:"Puesto 3",t:"Barreras de entrada",s:"Natural, legal o estratégica",q:"Clasificá cada situación según el tipo de barrera de entrada.",cats:["Natural","Legal","Estratégica"],it:[["Economías de escala en la fabricación de acero.","Natural"],["Una empresa controla todas las minas de litio de una región.","Natural"],["Medicamento protegido por patente.","Legal"],["Licencia para operar una farmacia o emisora de radio.","Legal"],["Campaña publicitaria masiva de las marcas líderes.","Estratégica"],["Guerra de precios para sacar del mercado a un nuevo competidor.","Estratégica"]],h:"Natural: surge de la tecnología o los recursos. Legal: la impone el gobierno. Estratégica: la crean las empresas a propósito.",ex:"Naturales: escala y acceso exclusivo a recursos. Legales: patentes, licencias, monopolios legales. Estratégicas: publicidad intensiva y precios predatorios."},
+{u:"Puesto 4",t:"Competencia perfecta",s:"¿Es una característica?",q:"¿Cuáles son características de la competencia perfecta?",cats:SN,it:[["Muchas empresas y muchos compradores.","Sí"],["Producto homogéneo (idéntico entre productores).","Sí"],["Libre ingreso y salida del mercado.","Sí"],["Información completa y simétrica.","Sí"],["Las empresas son precio-aceptantes.","Sí"],["Existen barreras de entrada significativas.","No"],["Cada empresa controla el precio.","No"]],h:"Piense en el mercado de granos: nadie influye en el precio.",ex:"En competencia perfecta el precio lo determina el mercado y las empresas son precio-aceptantes. Ejemplos: granos y productos agrícolas básicos."},
+{u:"Puesto 5",t:"¿Quién soy?",s:"Identificá la estructura",q:"Cada pista describe una estructura de mercado. ¿Cuál es?",cats:["C. perfecta","C. monopolística","Oligopolio","Monopolio","Monopsonio"],it:[["Muchos vendedores con productos diferenciados por marca y diseño; poder limitado sobre el precio (gaseosas, zapatillas).","C. monopolística"],["Pocos vendedores dominan y sus decisiones se afectan entre sí (interdependencia).","Oligopolio"],["Un único vendedor sin sustitutos cercanos (energía eléctrica, gas, agua potable).","Monopolio"],["Un único comprador frente a muchos vendedores (el gobierno en defensa).","Monopsonio"],["Producto homogéneo, nadie influye en el precio (trigo, maíz, soja).","C. perfecta"]],h:"Contá cuántos vendedores y cuántos compradores hay en cada pista.",ex:"Cada estructura se define por el número de participantes, la diferenciación del producto, las barreras y el control del precio."},
+{u:"Puesto 6",t:"Cámara del oligopolio",s:"Modalidades y estrategia",q:"Identificá la modalidad de oligopolio (o estructura relacionada) de cada caso.",cats:["Colusorio","No colusorio","Empresa líder","Duopolio","Oligopsonio"],it:[["Las empresas forman un cártel y limitan la producción para mantener precios altos.","Colusorio"],["Las compañías de telefonía móvil compiten con planes y descuentos, sin acuerdos.","No colusorio"],["Una firma (por ejemplo Loma Negra) marca precios o innova primero y las demás reaccionan.","Empresa líder"],["Solo dos empresas concentran el mercado, como Airbus y Boeing.","Duopolio"],["Muchos vendedores y pocos compradores grandes con fuerte poder de negociación.","Oligopsonio"]],h:"Colusorio: cooperan. No colusorio: compiten por separado. Duopolio: dos. Oligopsonio: pocos compradores.",ex:"La interdependencia obliga a anticipar la reacción de los rivales (teoría de juegos); con colusión se forman cárteles."},
+{u:"Puesto 7",t:"Espectro del poder",s:"Ordená las estructuras",q:"Ordená de MAYOR competencia a MENOR competencia (más poder de mercado).",type:"order",pool:["Monopolio","Competencia perfecta","Oligopolio","Competencia monopolística"],ans:["Competencia perfecta","Competencia monopolística","Oligopolio","Monopolio"],h:"A menor número de vendedores, mayor poder sobre el precio.",ex:"De más competencia a más poder: perfecta → monopolística → oligopolio → monopolio."}];
+function hdr(){const n=S.d.filter(Boolean).length;$("#w").innerHTML=[...W].map((c,i)=>`<b class="${S.d[i]?"on":""}">${S.d[i]?c:"?"}</b>`).join("");$("#sh").style.height=110*(7-n)/7+"px";$("#pt").textContent=S.p.reduce((a,b)=>a+(b||0),0);$("#go").style.display=n==7&&!S.v?"block":"none"}
+function grid(){$("#g").innerHTML=R.map((r,i)=>`<button class="c ${S.d[i]?"ok":""}" onclick="op(${i})"><small>${r.u}</small><h3>${r.t}</h3><p>${r.s}</p></button>`).join("")}
+function op(i){const r=R[i];S.e[i]=S.e[i]||0;M.innerHTML=`<button class="x" onclick="M.close()" aria-label="Cerrar">✕</button><small>${r.u}</small><h2>${r.t}</h2><p class="q">${r.q}</p><div id="a"></div><div id="f" class="f"></div><p><button class="b g" onclick="hint(${i})">💡 Pista (−20 pts)</button></p><p id="hn" class="hn">${S.h[i]?r.h:""}</p>`;r.type=="order"?ord(i):srt(i);M.showModal()}
+function srt(i){const r=R[i];$("#a").innerHTML=r.it.map((x,j)=>`<div class="it" id="i${j}"><span>${x[0]}</span><div>${r.cats.map(c=>`<button class="o" onclick="pk(${i},${j},this)">${c}</button>`).join("")}</div></div>`).join("")}
+function pk(i,j,b){const r=R[i],d=b.closest(".it");if(b.textContent==r.it[j][1]){d.classList.add("ok");d.querySelectorAll("button").forEach(x=>x.disabled=true);b.classList.add("g");if(document.querySelectorAll(".it.ok").length==r.it.length)win(i)}else{S.e[i]++;b.classList.add("bad");b.disabled=true;d.classList.add("sh");setTimeout(()=>d.classList.remove("sh"),300)}}
+function ord(i){const r=R[i];let ch=[];const pool=[...r.pool];const dr=()=>{$("#a").innerHTML=`<div>${pool.map(x=>`<button class="o" ${ch.includes(x)?"disabled":""}>${x}</button>`).join(" ")}</div><div class="line">${ch.map((x,k)=>`<span>${k+1}° ${x}</span>`).join("")||"Tu orden aparece acá"}</div><button class="b g" id="rs">Reiniciar</button>`;
+document.querySelectorAll("#a .o").forEach(b=>b.onclick=()=>{ch.push(b.textContent);dr();if(ch.length==pool.length){if(ch.every((x,k)=>x==r.ans[k]))win(i);else{S.e[i]++;ch=[];const f=$("#f");f.className="f er";f.textContent="Ese orden no es correcto. Volvé a intentarlo.";dr()}}});$("#rs").onclick=()=>{ch=[];dr()}};dr()}
+function hint(i){S.h[i]=1;$("#hn").textContent=R[i].h}
+function win(i){if(S.d[i])return;const p=Math.max(20,100-10*S.e[i]-20*(S.h[i]||0));S.p[i]=p;S.d[i]=1;const f=$("#f");f.className="f ok";f.innerHTML=`<b>✓ Puesto resuelto · +${p} pts</b><br>${R[i].ex}<br>Letra obtenida: <strong style="color:var(--am);font-size:20px">${W[i]}</strong> <button class="b" onclick="M.close()" style="margin-left:10px">Seguir</button>`;hdr();grid()}
+function fin(){if($("#wd").value.trim().toUpperCase()==W){S.v=1;const t=S.p.reduce((a,b)=>a+b,0),m=t>=600?"🥇 Oro":t>=450?"🥈 Plata":"🥉 Bronce";$("#vic").style.display="block";$("#vic").innerHTML=`<h2>¡Persiana arriba!</h2><p>Dominaste el funcionamiento del mercado y sus estructuras.</p><p style="font:500 20px 'DM Mono',monospace;color:var(--am)">${t} / 700 pts · ${m}</p><button class="b" onclick="location.reload()">Jugar de nuevo</button>`;hdr()}else{$("#fe").textContent="Esa no es la palabra. Revisá las letras recuperadas.";$("#wd").classList.add("sh")}}
+hdr();grid();
+</script></body></html>
